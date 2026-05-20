@@ -1,0 +1,122 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Project {
+  id          String   @id @default(uuid())
+  title       String
+  client      String
+  configTypes String[]
+  description String   @default("")
+  modeDefault Mode     @default(AUTO)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  tasks       Task[]
+}
+
+model Task {
+  id          String        @id @default(uuid())
+  projectId   String
+  project     Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title       String
+  docType     DocType
+  templateId  String?
+  scheduledAt DateTime?
+  cronExpr    String?
+  mode        Mode          @default(AUTO)
+  status      TaskStatus    @default(PENDING)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  messages    TaskMessage[]
+  executions  Execution[]
+}
+
+model TaskMessage {
+  id        String   @id @default(uuid())
+  taskId    String
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  content   String
+  createdAt DateTime @default(now())
+}
+
+model Execution {
+  id          String          @id @default(uuid())
+  taskId      String
+  task        Task            @relation(fields: [taskId], references: [id])
+  startedAt   DateTime        @default(now())
+  finishedAt  DateTime?
+  status      ExecutionStatus @default(RUNNING)
+  filePath    String?
+  tgMessageId Int?
+  error       String?
+  retryCount  Int             @default(0)
+  nextRetryAt DateTime?
+}
+
+model DocTemplate {
+  id           String  @id @default(uuid())
+  name         String
+  docType      DocType
+  systemPrompt String
+}
+
+model Settings {
+  id           String @id @default("singleton")
+  tgBotToken   String @default("")
+  tgChatId     String @default("")
+  anthropicKey String @default("")
+  modeDefault  Mode   @default(AUTO)
+}
+
+enum Mode {
+  AUTO
+  CONFIRM
+}
+
+enum DocType {
+  CHARTER
+  TZ
+  KP
+  REPORT
+  PROTOCOL
+  NOTIFICATION
+  COMBINED
+}
+
+enum TaskStatus {
+  PENDING
+  RUNNING
+  WAITING_APPROVAL
+  DONE
+  FAILED
+}
+
+enum ExecutionStatus {
+  RUNNING
+  WAITING_APPROVAL
+  DONE
+  FAILED
+}
+
+enum UserRole {
+  ADMIN
+  EXECUTOR
+  CO_EXECUTOR
+  OBSERVER
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  name      String
+  password  String
+  role      UserRole @default(EXECUTOR)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
