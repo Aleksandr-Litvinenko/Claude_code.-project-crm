@@ -1,10 +1,25 @@
 import { PrismaClient, DocType, Mode } from '@prisma/client';
 import { DOC_TYPE_PROMPTS } from '../src/prompts/templates';
+import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
 async function main() {
   console.log('🌱 Seeding database...');
+
+  // ====== ADMIN USER ======
+  const adminPassword = await bcrypt.hash('123456', 10);
+  await prisma.user.upsert({
+    where: { email: 'admin@admin.admin' },
+    create: {
+      id: 'user-admin-default',
+      email: 'admin@admin.admin',
+      name: 'Admin',
+      password: adminPassword,
+      role: 'ADMIN',
+    },
+    update: { password: adminPassword, role: 'ADMIN' },
+  });
 
   // Settings
   await prisma.settings.upsert({
