@@ -27,6 +27,9 @@ services:
       TG_BOT_TOKEN: ${TG_BOT_TOKEN}
       TG_CHAT_ID: ${TG_CHAT_ID}
       NODE_ENV: ${NODE_ENV:-production}
+      # Без этой строки контейнер поднимался с секретом по умолчанию
+      # из репозитория, каким бы ни был .env. Генерация: openssl rand -hex 32
+      JWT_SECRET: ${JWT_SECRET}
     ports:
       - "3000:3000"
     volumes:

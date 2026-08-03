@@ -89,7 +89,7 @@ npm run dev              # http://localhost:5173
 |---|---|---|
 | `DATABASE_URL` | ✅ | `postgresql://user:pass@localhost:5432/prm` |
 | `ANTHROPIC_API_KEY` | ✅ | Ключ Anthropic (`sk-ant-...`). Можно задать в UI |
-| `JWT_SECRET` | ⚠️ | Секрет JWT. В prod — обязательно сменить |
+| `JWT_SECRET` | ✅ | Секрет подписи JWT (`openssl rand -hex 32`). Без него берётся запасной секрет **из этого репозитория** — им можно подписать токен администратора. См. [docs/SECURITY.md](docs/SECURITY.md) |
 | `PORT` | — | Порт backend (по умолчанию `3000`) |
 | `FILES_DIR` | — | Папка для DOCX (по умолчанию `./files`) |
 | `TG_BOT_TOKEN` | — | Telegram Bot Token. Можно задать в UI настроек |
@@ -107,6 +107,9 @@ npm run dev              # http://localhost:5173
 ```
 
 > Смени пароль или удали этого пользователя в продакшне через Панель Администратора.
+
+Перед выкладкой наружу пройдите чек-лист в [docs/SECURITY.md](docs/SECURITY.md):
+секрет JWT, порт базы, ключи в переменных, HTTPS.
 
 Первый самостоятельно зарегистрированный пользователь тоже получает роль `ADMIN`.
 

@@ -1,7 +1,19 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-change-in-production';
+const DEV_SECRET = 'dev-secret-change-in-production';
+const JWT_SECRET = process.env.JWT_SECRET || DEV_SECRET;
+
+// Секрет по умолчанию лежит в открытом репозитории: с ним кто угодно
+// подпишет токен на любого пользователя, включая ADMIN. В разработке это
+// удобно, в проде — дыра, поэтому предупреждаем громко и при каждом старте.
+if (JWT_SECRET === DEV_SECRET && process.env.NODE_ENV === 'production') {
+  console.error(
+    '\n[БЕЗОПАСНОСТЬ] JWT_SECRET не задан — используется секрет по умолчанию из репозитория.\n' +
+      '               Любой может подписать токен администратора.\n' +
+      '               Задайте JWT_SECRET (openssl rand -hex 32) и перезапустите сервис.\n',
+  );
+}
 
 export interface AuthPayload {
   userId: string;
